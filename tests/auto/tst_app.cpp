@@ -211,6 +211,7 @@ private Q_SLOTS:
     void saveAnimations();
     void clickOnCurrentAnimation();
     void renameAnimation();
+    void modifyAnimationFrameX();
     void reverseAnimation();
     void animationFrameWidthTooLarge();
     void animationPreviewUpdated();
@@ -5808,6 +5809,45 @@ void tst_App::renameAnimation()
     QTRY_VERIFY(imageGrabber.isReady());
     const QImage grabAfterRename = imageGrabber.takeImage();
     QCOMPARE(grabAfterRename, grabBeforeRename);
+}
+
+void tst_App::modifyAnimationFrameX()
+{
+    QVERIFY2(createNewLayeredImageProject(), failureMessage);
+    QVERIFY2(setAnimationPlayback(true), failureMessage);
+
+    auto *animationSystem = getAnimationSystem();
+    QVERIFY(animationSystem);
+    const int index = animationSystem->currentAnimationIndex();
+    QVERIFY(index != -1);
+    Animation *currentAnimation = animationSystem->currentAnimation();
+    QVERIFY(currentAnimation);
+    Animation *editAnimation = animationSystem->editAnimation();
+    QVERIFY(editAnimation);
+
+    // Only the frame position is edited, so everything else in the edit animation matches the
+    // current animation. This makes operator== decide whether the modification is a no-op.
+    auto applyEditAnimation = [&](int frameX, int frameY) {
+        editAnimation->setName(currentAnimation->name());
+        editAnimation->setFps(currentAnimation->fps());
+        editAnimation->setFrameCount(currentAnimation->frameCount());
+        editAnimation->setFrameWidth(currentAnimation->frameWidth());
+        editAnimation->setFrameHeight(currentAnimation->frameHeight());
+        editAnimation->setReverse(currentAnimation->isReverse());
+        editAnimation->setFrameX(frameX);
+        editAnimation->setFrameY(frameY);
+    };
+
+    applyEditAnimation(3, 5);
+    layeredImageProject->modifyAnimation(index);
+    QCOMPARE(currentAnimation->frameX(), 3);
+    QCOMPARE(currentAnimation->frameY(), 5);
+
+    // Changing only the frame X to a value equal to the frame Y must not be treated as a no-op.
+    applyEditAnimation(5, 5);
+    layeredImageProject->modifyAnimation(index);
+    QCOMPARE(currentAnimation->frameX(), 5);
+    QCOMPARE(currentAnimation->frameY(), 5);
 }
 
 void tst_App::reverseAnimation()
