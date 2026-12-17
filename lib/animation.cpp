@@ -193,7 +193,7 @@ bool operator==(const Animation &lhs, const Animation &rhs)
 {
     return lhs.fps() == rhs.fps()
         && lhs.name() == rhs.name()
-        && lhs.frameX() == rhs.frameY()
+        && lhs.frameX() == rhs.frameX()
         && lhs.frameY() == rhs.frameY()
         && lhs.frameCount() == rhs.frameCount()
         && lhs.frameWidth() == rhs.frameWidth()
