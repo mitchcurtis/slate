@@ -67,6 +67,13 @@ Controls.MenuBar {
             onTriggered: saveChangesDialog.doIfChangesSavedOrDiscarded(function() { newProjectPopup.open() }, true)
         }
 
+        MenuItem {
+            objectName: "generateImageMenuItem"
+            visible: imageGenerator.available
+            text: qsTr("Generate Image…")
+            onTriggered: imageGenerator.generate()
+        }
+
         MenuSeparator {}
 
         Menu {

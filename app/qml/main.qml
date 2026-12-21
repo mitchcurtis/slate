@@ -371,6 +371,14 @@ ApplicationWindow {
         projectManager.completeCreation();
     }
 
+    Connections {
+        target: imageGenerator
+        function onGenerated(url) {
+            saveChangesDialog.doIfChangesSavedOrDiscarded(function() { loadProject(url) }, true)
+        }
+        function onFailed(message) { errorPopup.showError(message) }
+    }
+
     function loadProject(url) {
         projectManager.beginCreation(projectManager.projectTypeForUrl(url));
         projectManager.temporaryProject.load(url);

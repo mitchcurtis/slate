@@ -17,6 +17,9 @@
     along with Slate. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <QFileInfo>
+#include <QImageReader>
+#include <QProcess>
 #include "application.h"
 
 #include <QApplication>
@@ -65,6 +68,64 @@ static QGuiApplication *createApplication(int &argc, char **argv, const QString 
     return app;
 }
 
+ImageGenerator::ImageGenerator(QObject *parent) :
+    QObject(parent),
+    mProcess(new QProcess(this))
+{
+    auto *process = mProcess;
+    process->setStandardErrorFile(QProcess::nullDevice());
+    connect(process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart)
+            emit failed(tr("Could not start the image generator."));
+    });
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus status) {
+        const QString path = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
+        if (code != 0 || status != QProcess::NormalExit) {
+            emit failed(tr("Image generation failed."));
+            return;
+        }
+        if (path.isEmpty())
+            return; // User cancelled.
+        const QFileInfo file(path);
+        QImageReader reader(path);
+        const QSize size = reader.size();
+        if (!file.isAbsolute() || file.absolutePath() != process->workingDirectory()
+                || !file.isFile() || file.isSymLink()
+                || !QStringList{QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"),
+                                QStringLiteral("webp")}.contains(file.suffix().toLower())
+                || !reader.canRead() || size.isEmpty() || qint64(size.width()) * size.height() > 24000000) {
+            emit failed(tr("Expected a readable image up to 24 MP beside the generator script."));
+            return;
+        }
+        emit generated(QUrl::fromLocalFile(path));
+    });
+}
+
+bool ImageGenerator::available() const
+{
+    return !qEnvironmentVariableIsEmpty("SLATE_IMAGE_GENERATOR");
+}
+
+void ImageGenerator::generate()
+{
+    auto *process = mProcess;
+    if (process->state() != QProcess::NotRunning)
+        return;
+    const QFileInfo script(qEnvironmentVariable("SLATE_IMAGE_GENERATOR"));
+    if (!script.isAbsolute() || !script.isFile()) {
+        emit failed(tr("Configure an absolute path to a Python generator."));
+        return;
+    }
+    process->setWorkingDirectory(script.absolutePath());
+    #ifdef Q_OS_WIN
+    const QString python = QStringLiteral("python");
+    #else
+    const QString python = QStringLiteral("python3");
+    #endif
+    process->start(python, {QStringLiteral("-I"), QStringLiteral("-X"),
+                            QStringLiteral("utf8"), script.absoluteFilePath()});
+}
+
 Application::Application(int &argc, char **argv, const QString &applicationName) :
     mApplication(createApplication(argc, argv, applicationName)),
     mSettings(new ApplicationSettings),
@@ -88,6 +149,7 @@ Application::Application(int &argc, char **argv, const QString &applicationName)
     mEngine->addImageProvider("sprite", new SpriteImageProvider);
     mEngine->addImageProvider("project", new ProjectImageProvider(&mProjectManager));
 
+    mEngine->rootContext()->setContextProperty("imageGenerator", new ImageGenerator(mEngine.data()));
     mEngine->rootContext()->setContextProperty("settings", mSettings.data());
     mEngine->rootContext()->setContextProperty("qtVersion", QT_VERSION_STR);
 
