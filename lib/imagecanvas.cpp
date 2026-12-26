@@ -2998,6 +2998,7 @@ void ImageCanvas::mousePressEvent(QMouseEvent *event)
             // and then start moving the selection and its contents.
             beginSelectionMove();
         }
+        updateWindowCursorShape();
     } else {
         updateWindowCursorShape();
     }
