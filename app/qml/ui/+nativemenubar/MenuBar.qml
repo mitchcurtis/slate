@@ -23,6 +23,8 @@ import QtQuick
 
 import Slate
 
+import ".."
+
 Item {
     required property ProjectManager projectManager
 
