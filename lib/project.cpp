@@ -582,7 +582,7 @@ void Project::moveGuide(const Guide &guide, int to)
 
 void Project::removeGuides(const QVector<Guide> &guides)
 {
-    emit postGuidesRemoved();
+    emit preGuidesRemoved();
 
     // TODO: make this more strict so that we can conditionally emit signals
     for (const auto guide : guides)
