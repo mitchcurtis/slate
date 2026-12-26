@@ -270,9 +270,9 @@ ToolBarBase {
 
                 onClicked: root.canvas.tool = ImageCanvas.NoteTool
             }
-
-            ToolSeparator {}
         }
+
+        ToolSeparator {}
 
         Ui.ToolButton {
             id: toolSizeButton
