@@ -22,6 +22,7 @@ import QtQml
 import QtQuick
 
 import Slate
+import ".."
 
 import ".."
 
@@ -55,6 +56,13 @@ Item {
                 objectName: "newMenuItem"
                 text: qsTr("New")
                 onTriggered: saveChangesDialog.doIfChangesSavedOrDiscarded(function() { newProjectPopup.open() }, true)
+            }
+
+            Platform.MenuItem {
+                objectName: "generateImageMenuItem"
+                visible: imageGenerator.available
+                text: qsTr("Generate Image…")
+                onTriggered: imageGenerator.generate()
             }
 
             Platform.MenuSeparator {}

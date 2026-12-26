@@ -27,6 +27,26 @@
 #include "applicationsettings.h"
 #include "projectmanager.h"
 
+#include <QProcess>
+
+class ImageGenerator : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool available READ available CONSTANT)
+
+public:
+    explicit ImageGenerator(QObject *parent);
+    bool available() const;
+    Q_INVOKABLE void generate();
+
+signals:
+    void generated(const QUrl &url);
+    void failed(const QString &message);
+
+private:
+    QProcess *mProcess;
+};
+
 class Application
 {
 public:
