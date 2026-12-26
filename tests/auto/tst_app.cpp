@@ -358,7 +358,7 @@ void tst_App::saveTilesetProject()
     // Store a snapshot of the canvas before we alter it.
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage originalImage = imageGrabber.takeImage();
+    const GrabbedImage originalImage = imageGrabber.takeImage();
 
     // Draw a tile on first.
     QVERIFY2(switchMode(TileCanvas::TileMode), failureMessage);
@@ -409,7 +409,7 @@ void tst_App::saveAsAndLoadTilesetProject()
 
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage originalCanvasImage = imageGrabber.takeImage();
+    const GrabbedImage originalCanvasImage = imageGrabber.takeImage();
 
     // Save the project to a new file.
     const QString savedProjectPath = tempProjectDir->path() + "/project2.stp";
@@ -464,7 +464,7 @@ void tst_App::saveAsAndLoadTilesetProject()
 
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage closedCanvasImage = imageGrabber.takeImage();
+    const GrabbedImage closedCanvasImage = imageGrabber.takeImage();
 
     QVERIFY2(loadProject(QUrl::fromLocalFile(savedProjectPath)), failureMessage);
     QVERIFY(imageGrabber.requestImage(tileCanvas));
@@ -1116,7 +1116,7 @@ void tst_App::showGrid()
     // aren't actually visible to the user.
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage withGrid = imageGrabber.takeImage();
+    const GrabbedImage withGrid = imageGrabber.takeImage();
 
     QVERIFY(tileCanvas->isGridVisible());
     // Toggle the option.
@@ -1128,7 +1128,7 @@ void tst_App::showGrid()
 
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage withoutGrid = imageGrabber.takeImage();
+    const GrabbedImage withoutGrid = imageGrabber.takeImage();
     QVERIFY(withoutGrid != withGrid);
 
     // Show the grid again.
@@ -1299,7 +1299,7 @@ void tst_App::undoTiles()
 
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage originalCanvasImage = imageGrabber.takeImage();
+    const GrabbedImage originalCanvasImage = imageGrabber.takeImage();
 
     setCursorPosInTiles(0, 1);
     QTest::mouseMove(window, cursorWindowPos);
@@ -1343,7 +1343,7 @@ void tst_App::undoTiles()
     QTest::mouseMove(window, outsideCanvas);
     QVERIFY(imageGrabber.requestImage(tileCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grab = imageGrabber.takeImage();
+    const GrabbedImage grab = imageGrabber.takeImage();
     QCOMPARE(grab, originalCanvasImage);
 
     // Draw a tile back so we can test the revert button.
@@ -1471,7 +1471,7 @@ void tst_App::undoTilesetCanvasSizeChange()
 
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
+    const GrabbedImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
 
     QVERIFY2(changeCanvasSize(9, 9), failureMessage);
     QVERIFY(tilesetProject->tiles() != originalTiles);
@@ -1515,7 +1515,7 @@ void tst_App::undoImageCanvasSizeChange()
 
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
+    const GrabbedImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
 
     // Change the size so that our drawing is removed.
     QVERIFY2(changeCanvasSize(200, 200), failureMessage);
@@ -1549,7 +1549,7 @@ void tst_App::undoImageSizeChange()
 
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
+    const GrabbedImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
 
     QVERIFY2(changeImageSize(6, 6), failureMessage);
 
@@ -1564,7 +1564,7 @@ void tst_App::undoImageSizeChange()
     // Ensure that the canvas was repainted after the size change.
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage preUndoSnapshot = imageGrabber.takeImage();
+    const GrabbedImage preUndoSnapshot = imageGrabber.takeImage();
     QVERIFY(preUndoSnapshot != preSizeChangeCanvasSnapshot);
 
     // Undo the size change.
@@ -1573,7 +1573,7 @@ void tst_App::undoImageSizeChange()
 
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage postUndoSnapshot = imageGrabber.takeImage();
+    const GrabbedImage postUndoSnapshot = imageGrabber.takeImage();
     QCOMPARE(postUndoSnapshot, preSizeChangeCanvasSnapshot);
 }
 
@@ -1609,7 +1609,7 @@ void tst_App::undoLayeredImageSizeChange()
 
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
+    const GrabbedImage preSizeChangeCanvasSnapshot = imageGrabber.takeImage();
 
     QVERIFY2(changeImageSize(6, 6), failureMessage);
 
@@ -1624,7 +1624,7 @@ void tst_App::undoLayeredImageSizeChange()
     // Ensure that the canvas was repainted after the size change.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage preUndoSnapshot = imageGrabber.takeImage();
+    const GrabbedImage preUndoSnapshot = imageGrabber.takeImage();
     QVERIFY(preUndoSnapshot != preSizeChangeCanvasSnapshot);
 
     // Undo the size change.
@@ -1633,7 +1633,7 @@ void tst_App::undoLayeredImageSizeChange()
 
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage postUndoSnapshot = imageGrabber.takeImage();
+    const GrabbedImage postUndoSnapshot = imageGrabber.takeImage();
     QCOMPARE(postUndoSnapshot, preSizeChangeCanvasSnapshot);
 }
 
@@ -2433,7 +2433,7 @@ void tst_App::useTilesetSwatch()
     // Take a snapshot of the swatch to make sure that it's actually updated.
     QVERIFY(imageGrabber.requestImage(tilesetSwatchPanel));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage originalTilesetSnapshot = imageGrabber.takeImage();
+    const GrabbedImage originalTilesetSnapshot = imageGrabber.takeImage();
 
     const QImage originalTilesetImage = *expectedTile->tileset()->image();
     QTest::mouseMove(window, cursorWindowPos);
@@ -3199,7 +3199,7 @@ void tst_App::lineMiddleMouseButton()
     auto releaseShift = qScopeGuard([=](){ QTest::keyRelease(window, Qt::Key_Shift); });
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithRedPixel = imageGrabber.takeImage();
+    const GrabbedImage grabWithRedPixel = imageGrabber.takeImage();
     QCOMPARE(grabWithRedPixel.pixelColor(10, 10), QColor(Qt::red));
 }
 
@@ -3315,7 +3315,7 @@ void tst_App::splitScreenRendering()
 
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage canvasGrab = imageGrabber.takeImage();
+    const GrabbedImage canvasGrab = imageGrabber.takeImage();
     QCOMPARE(canvasGrab.pixelColor(layeredImageCanvas->width() * 0.25, layeredImageCanvas->height() / 2), QColor(Qt::white));
     QCOMPARE(canvasGrab.pixelColor(layeredImageCanvas->width() * 0.75, layeredImageCanvas->height() / 2), QColor(Qt::white));
 }
@@ -3729,7 +3729,7 @@ void tst_App::saveAndLoadNotes()
     // Save a snapshot of the rendered notes to compare against later.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage canvasGrab = imageGrabber.takeImage();
+    const GrabbedImage canvasGrab = imageGrabber.takeImage();
 
     // Change the value of notesVisible so that we can test that it's
     // saved and loaded in the project's UI state.
@@ -4800,13 +4800,13 @@ void tst_App::flipPastedImage()
     QVERIFY2(triggerFlipVertically(), failureMessage);
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage snapshotFlippedVertically = imageGrabber.takeImage();
+    const GrabbedImage snapshotFlippedVertically = imageGrabber.takeImage();
     QCOMPARE(snapshotFlippedVertically.pixelColor(image.width() * 0.25, image.height() - 5), QColor(Qt::red));
 
     QVERIFY2(triggerFlipHorizontally(), failureMessage);
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage snapshotFlippedHorizontally = imageGrabber.takeImage();
+    const GrabbedImage snapshotFlippedHorizontally = imageGrabber.takeImage();
     QCOMPARE(snapshotFlippedHorizontally.pixelColor(image.width() * 0.75, image.height() - 5), QColor(Qt::red));
 }
 
@@ -5386,7 +5386,7 @@ void tst_App::cropToSelection()
     // Ensure the crop worked correctly.
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grab = imageGrabber.takeImage();
+    const GrabbedImage grab = imageGrabber.takeImage();
     QCOMPARE(grab.pixelColor(0, 0), QColor(Qt::black));
     QCOMPARE(grab.pixelColor(cropRect.width() - 1, cropRect.width() - 1), QColor(Qt::black));
 }
@@ -5550,7 +5550,7 @@ void tst_App::playNonLoopingAnimationTwice()
     }
 
     // Play the first animation and grab the frames.
-    QVector<QImage> actualFrames;
+    QVector<GrabbedImage> actualFrames;
     QVERIFY2(grabFramesOfCurrentAnimation(actualFrames), failureMessage);
     QCOMPARE(actualFrames.size(), expectedFrames.size());
     for (int i = 0; i < 3; ++i)
@@ -5799,14 +5799,14 @@ void tst_App::renameAnimation()
 
     QVERIFY(imageGrabber.requestImage(animationPanelFlickable));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabBeforeRename = imageGrabber.takeImage();
+    const GrabbedImage grabBeforeRename = imageGrabber.takeImage();
 
     QVERIFY2(makeCurrentAndRenameAnimation("Animation 1", "test"), failureMessage);
 
     // The preview should not be affected by a rename.
     QVERIFY(imageGrabber.requestImage(animationPanelFlickable));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabAfterRename = imageGrabber.takeImage();
+    const GrabbedImage grabAfterRename = imageGrabber.takeImage();
     QCOMPARE(grabAfterRename, grabBeforeRename);
 }
 
@@ -5840,7 +5840,7 @@ void tst_App::reverseAnimation()
     auto previewSpriteImage = window->findChild<QQuickItem*>("animationPreviewContainerSpriteImage");
     QVERIFY(previewSpriteImage);
 
-    QVector<QImage> frames;
+    QVector<GrabbedImage> frames;
 
     auto currentPlayback = animationSystem->currentAnimationPlayback();
     auto currentAnimation = currentPlayback->animation();
@@ -5937,7 +5937,7 @@ void tst_App::animationPreviewUpdated()
 
     QVERIFY(imageGrabber.requestImage(previewSpriteImage));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage oldPreviewGrab = imageGrabber.takeImage();
+    const GrabbedImage oldPreviewGrab = imageGrabber.takeImage();
 
     // Draw a red dot at {10, 10}. The preview should update immediately.
     setCursorPosInScenePixels(10, 10);
@@ -5947,7 +5947,7 @@ void tst_App::animationPreviewUpdated()
     // Grab the preview image after we've made changes to it.
     QVERIFY(imageGrabber.requestImage(previewSpriteImage));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage newPreviewGrab = imageGrabber.takeImage();
+    const GrabbedImage newPreviewGrab = imageGrabber.takeImage();
     QCOMPARE(newPreviewGrab.pixelColor(10, 10), QColor(Qt::red));
 }
 
@@ -6048,7 +6048,7 @@ void tst_App::addAndRemoveLayers()
     // Ensure that the blue square is visible.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithBlueDot = imageGrabber.takeImage();
+    const GrabbedImage grabWithBlueDot = imageGrabber.takeImage();
     QCOMPARE(grabWithBlueDot.pixelColor(10, 10), QColor(Qt::blue));
 
     // Add a new layer.
@@ -6065,7 +6065,7 @@ void tst_App::addAndRemoveLayers()
     // Ensure that both dots are visible.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithBothDots = imageGrabber.takeImage();
+    const GrabbedImage grabWithBothDots = imageGrabber.takeImage();
     QCOMPARE(grabWithBothDots.pixelColor(10, 10), QColor(Qt::blue));
     QCOMPARE(grabWithBothDots.pixelColor(20, 20), QColor(Qt::red));
 
@@ -6100,7 +6100,7 @@ void tst_App::addAndRemoveLayers()
     // The blue dot should no longer be visible.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithRedDot = imageGrabber.takeImage();
+    const GrabbedImage grabWithRedDot = imageGrabber.takeImage();
     // It's going to be the checkered pattern, so we just make sure it's not blue rather than
     // trying to compare to something.
     QVERIFY(grabWithRedDot.pixelColor(10, 10) != QColor(Qt::blue));
@@ -6155,7 +6155,7 @@ void tst_App::layerVisibility()
     // Ensure that the blue square is visible.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithBlueDot = imageGrabber.takeImage();
+    const GrabbedImage grabWithBlueDot = imageGrabber.takeImage();
     QCOMPARE(grabWithBlueDot.pixelColor(10, 10), QColor(Qt::blue));
 
     // Add a new layer.
@@ -6172,7 +6172,7 @@ void tst_App::layerVisibility()
     // Ensure that it's visible.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithRedDot = imageGrabber.takeImage();
+    const GrabbedImage grabWithRedDot = imageGrabber.takeImage();
     QCOMPARE(grabWithRedDot.pixelColor(10, 10), QColor(Qt::red));
 
     // Hide the current layer.
@@ -6186,7 +6186,7 @@ void tst_App::layerVisibility()
     // Ensure that the layer has been hidden.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithRedDotHidden = imageGrabber.takeImage();
+    const GrabbedImage grabWithRedDotHidden = imageGrabber.takeImage();
     QCOMPARE(grabWithRedDotHidden.pixelColor(10, 10), QColor(Qt::blue));
 
     // Undo the visibility change.
@@ -6467,7 +6467,7 @@ void tst_App::saveAndLoadLayeredImageProject()
     // Ensure that what the user sees is correct.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabBeforeSaving = imageGrabber.takeImage();
+    const GrabbedImage grabBeforeSaving = imageGrabber.takeImage();
     QCOMPARE(grabBeforeSaving.pixelColor(10, 10), QColor(Qt::blue));
     QCOMPARE(grabBeforeSaving.pixelColor(20, 20), QColor(Qt::red));
 
@@ -6524,7 +6524,7 @@ void tst_App::saveAndLoadLayeredImageProject()
     // Ensure that what the user sees is correct.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabAfterSaving = imageGrabber.takeImage();
+    const GrabbedImage grabAfterSaving = imageGrabber.takeImage();
     QCOMPARE(grabAfterSaving.pixelColor(10, 10), QColor(Qt::blue));
     QCOMPARE(grabAfterSaving.pixelColor(20, 20), QColor(Qt::red));
 }
@@ -6552,7 +6552,7 @@ void tst_App::layerVisibilityAfterMoving()
     // Ensure that what the user sees is correct.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabBeforeSaving = imageGrabber.takeImage();
+    const GrabbedImage grabBeforeSaving = imageGrabber.takeImage();
     QCOMPARE(grabBeforeSaving.pixelColor(0, 0), QColor(Qt::white));
     QCOMPARE(grabBeforeSaving.pixelColor(20, 20), QColor(Qt::red));
 
@@ -6572,7 +6572,7 @@ void tst_App::layerVisibilityAfterMoving()
     // Ensure that the layer has been hidden.
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithLayer1Hidden = imageGrabber.takeImage();
+    const GrabbedImage grabWithLayer1Hidden = imageGrabber.takeImage();
     QCOMPARE(grabWithLayer1Hidden.pixelColor(20, 20), QColor(Qt::red));
 
     // Show Layer 1. It should show only white.
@@ -6580,7 +6580,7 @@ void tst_App::layerVisibilityAfterMoving()
     QCOMPARE(layeredImageProject->currentLayer()->isVisible(), true);
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithLayer1Visible = imageGrabber.takeImage();
+    const GrabbedImage grabWithLayer1Visible = imageGrabber.takeImage();
     QCOMPARE(grabWithLayer1Visible.pixelColor(0, 0), QColor(Qt::white));
     QCOMPARE(grabWithLayer1Visible.pixelColor(20, 20), QColor(Qt::white));
 
@@ -6593,7 +6593,7 @@ void tst_App::layerVisibilityAfterMoving()
     QCOMPARE(layeredImageProject->layerAt(1)->name(), QLatin1String("Layer 1"));
     QVERIFY(imageGrabber.requestImage(layeredImageCanvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithLayer1Below = imageGrabber.takeImage();
+    const GrabbedImage grabWithLayer1Below = imageGrabber.takeImage();
     QCOMPARE(grabWithLayer1Below.pixelColor(0, 0), QColor(Qt::white));
     QCOMPARE(grabWithLayer1Below.pixelColor(20, 20), QColor(Qt::red));
 }
@@ -6647,7 +6647,7 @@ void tst_App::selectionConfirmedWhenSwitchingLayers()
 
     QVERIFY(imageGrabber.requestImage(canvas));
     QTRY_VERIFY(imageGrabber.isReady());
-    const QImage snapshotAfterSwitchingLayers = imageGrabber.takeImage();
+    const GrabbedImage snapshotAfterSwitchingLayers = imageGrabber.takeImage();
     QCOMPARE(snapshotAfterSwitchingLayers.pixelColor(0, 0), QColor(Qt::red));
 }
 

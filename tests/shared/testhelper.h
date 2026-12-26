@@ -57,6 +57,54 @@ VERIFY2(projectCreationFailedSpy->isEmpty(), \
 class QQuickItem;
 class QQuickWindow;
 
+// grabToImage() returns an image in device pixels, sized according to the
+// window's devicePixelRatio(). This wraps such an image so that pixelColor()
+// can keep being called with logical (device-independent) coordinates, the
+// same way the rest of the codebase already indexes QImages, instead of
+// requiring every call site to multiply by devicePixelRatio() itself.
+class GrabbedImage
+{
+public:
+    GrabbedImage() = default;
+    explicit GrabbedImage(const QImage &image) : mImage(image) {}
+
+    QColor pixelColor(int x, int y) const {
+        const qreal dpr = mImage.devicePixelRatio();
+        return mImage.pixelColor(x * dpr, y * dpr);
+    }
+
+    QSize size() const {
+        return (QSizeF(mImage.size()) / mImage.devicePixelRatio()).toSize();
+    }
+
+    bool isNull() const {
+        return mImage.isNull();
+    }
+
+    bool save(const QString &fileName) const {
+        return mImage.save(fileName);
+    }
+
+    operator QImage() const {
+        return mImage;
+    }
+
+    friend bool operator==(const GrabbedImage &lhs, const GrabbedImage &rhs) {
+        return lhs.mImage == rhs.mImage;
+    }
+
+    friend bool operator!=(const GrabbedImage &lhs, const GrabbedImage &rhs) {
+        return lhs.mImage != rhs.mImage;
+    }
+
+    friend QDebug operator<<(QDebug debug, const GrabbedImage &grabbedImage) {
+        return debug << grabbedImage.mImage;
+    }
+
+private:
+    QImage mImage;
+};
+
 class ImageGrabber
 {
 public:
@@ -77,14 +125,14 @@ public:
         return ready;
     }
 
-    QImage takeImage() {
+    GrabbedImage takeImage() {
         if (!isReady()) {
-            return QImage();
+            return GrabbedImage();
         }
 
         QImage image = result->image();
         result.reset();
-        return image;
+        return GrabbedImage(image);
     }
 
     QSharedPointer<QQuickItemGrabResult> result;
@@ -355,7 +403,7 @@ protected:
     Q_REQUIRED_RESULT bool duplicateCurrentAnimation(const QString &expectedGeneratedAnimationName, int expectedDuplicateIndex);
     Q_REQUIRED_RESULT bool makeCurrentAndRenameAnimation(const QString &from, const QString &to);
     Q_REQUIRED_RESULT bool openAnimationSettingsPopupForCurrentAnimation(QObject **popup);
-    Q_REQUIRED_RESULT bool grabFramesOfCurrentAnimation(QVector<QImage> &frames);
+    Q_REQUIRED_RESULT bool grabFramesOfCurrentAnimation(QVector<GrabbedImage> &frames);
 
     QByteArray failureMessage;
 

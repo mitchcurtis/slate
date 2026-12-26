@@ -1576,7 +1576,7 @@ bool TestHelper::addNewGuide(int position, Qt::Orientation orientation)
     // Now it should be visible on the canvas.
     VERIFY(imageGrabber.requestImage(canvas));
     TRY_VERIFY(imageGrabber.isReady());
-    const QImage grabWithGuide = imageGrabber.takeImage();
+    const GrabbedImage grabWithGuide = imageGrabber.takeImage();
     COMPARE_NON_FLOAT(grabWithGuide.pixelColor(releasePos.x(), releasePos.y()).name(QColor::HexArgb),
         QColor(Qt::cyan).name(QColor::HexArgb));
 
@@ -1614,7 +1614,7 @@ bool TestHelper::addNewGuides(int horizontalSpacing, int verticalSpacing, AddNew
     // Grab the canvas before we make any changes.
     VERIFY(imageGrabber.requestImage(canvas));
     TRY_VERIFY(imageGrabber.isReady());
-    const QImage originalCanvasGrab = imageGrabber.takeImage();
+    const GrabbedImage originalCanvasGrab = imageGrabber.takeImage();
 
     // Open the dialog manually cause native menus.
     QObject *addGuidesDialog;
@@ -1908,7 +1908,7 @@ bool TestHelper::openAnimationSettingsPopupForCurrentAnimation(QObject **popup)
     return true;
 }
 
-bool TestHelper::grabFramesOfCurrentAnimation(QVector<QImage> &frames)
+bool TestHelper::grabFramesOfCurrentAnimation(QVector<GrabbedImage> &frames)
 {
     auto currentPlayback = TestHelper::animationPlayback();
     auto currentAnimation = currentPlayback->animation();
