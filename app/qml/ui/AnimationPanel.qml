@@ -192,7 +192,10 @@ Panel {
 
         ButtonGroup {
             objectName: "animationPanelButtonGroup"
-            buttons: animationListView.contentItem.children
+            // animationListView.contentItem.children can't be used directly: QQuickListView
+            // adds its own non-AbstractButton highlight placeholder item as a child of
+            // contentItem once there's a current item, so it has to be filtered out.
+            buttons: animationListView.contentItem.children.filter(child => child instanceof AbstractButton)
         }
 
         ListView {
