@@ -3194,6 +3194,8 @@ void ImageCanvas::hoverEnterEvent(QHoverEvent *event)
 
     if (!mProject->hasLoaded())
         return;
+
+    updateWindowCursorShape();
 }
 
 void ImageCanvas::hoverMoveEvent(QHoverEvent *event)
