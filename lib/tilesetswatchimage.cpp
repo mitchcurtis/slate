@@ -39,7 +39,7 @@ void TilesetSwatchImage::setTileset(Tileset *tileset)
         return;
 
     if (mTileset) {
-        disconnect(mTileset, SIGNAL(imageChanged()), this, SIGNAL(update()));
+        disconnect(mTileset, SIGNAL(imageChanged()), this, SLOT(update()));
         setSourceRect(QRect());
     }
 
